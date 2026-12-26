@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Card table</title>
+<meta name="claude:search" content="A phone app with ten quick card games on a wooden table: Solitaire, Scoundrel, Golf, Pyramid, Kings in the Corner, Speed, Crazy Eights, Go Fish, Memory and War. Games are sorted into single player and multiplayer, with computer opponents or two people sharing one phone. Each game opens with a random shuffle animation. Tables, card backs, colors and card faces can be customized.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png"><link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Card Table"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#94602f">
+<style>
+@font-face{font-family:Bevan;src:url(fonts/bevan.woff2);font-display:swap}
+@font-face{font-family:"Alegreya Sans";font-weight:500;src:url(fonts/as500.woff2);font-display:swap}
+@font-face{font-family:"Alegreya Sans";font-weight:800;src:url(fonts/as800.woff2);font-display:swap}
+@font-face{font-family:Bitter;font-weight:800;src:url(fonts/bitter800.woff2);font-display:swap}
+:root{color-scheme:dark;--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--cream:#fff0d2;--dark:#2a160a;--gold:#ffd75e;--ease:cubic-bezier(.3,.8,.35,1);--sp:.45s}
+*{box-sizing:border-box;min-width:0}html{height:100%}html,body{overscroll-behavior:none}body{position:relative;height:var(--H,100%)}
+body{margin:0;overflow:hidden;color:var(--cream);font:500 17px/1.35 "Alegreya Sans",system-ui,sans-serif;background:#94602f;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;font-variant-numeric:lining-nums}
+#wood{position:absolute;inset:0;z-index:-1;background:var(--table,none);background-size:800px 480px}#wood::after{content:"";position:absolute;inset:0;background:radial-gradient(120% 80% at 50% 40%,#0000 45%,#0007)}
+h1,h2,h3,p{margin:0}h1,h2,h3{font-family:Bevan,Rockwell,Georgia,serif;font-weight:400;line-height:1.08}
+button{font:800 17px/1.15 "Alegreya Sans",system-ui,sans-serif;color:var(--cream);min-height:46px;border:0;border-radius:9px;padding:8px 14px;background:var(--dark) var(--sign,none);background-size:500px 300px;box-shadow:inset 0 1px 0 #ffffff3d,inset 0 -3px 0 #0006,0 3px 5px #0007;text-shadow:0 1px 2px #000c;cursor:pointer;touch-action:manipulation;transition:transform .12s}
+button:active:not(:disabled){transform:translateY(2px) scale(.98)}button:disabled{color:#fff0d277;cursor:default}
+.hot{background:var(--gold);color:#2a1405;text-shadow:none}:focus-visible{outline:3px solid var(--gold);outline-offset:2px}[hidden]{display:none!important}
+.sign{background:var(--dark) var(--sign,none);background-size:500px 300px;box-shadow:inset 0 -4px 0 #0007,inset 0 0 0 2px #0004,0 7px 14px #0009}
+/* Screens slide over one another; only transform and opacity move. */
+.scr{position:absolute;inset:0;margin:auto;max-width:900px;display:flex;flex-direction:column;transition:transform .42s var(--ease),opacity .3s,visibility 0s}
+.scr.off{opacity:0;visibility:hidden;pointer-events:none;transition:transform .42s var(--ease),opacity .3s,visibility 0s .42s}#home.off{transform:scale(.9) translateY(-5%)}#table.off{transform:translateY(12%) scale(1.03)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body><div id="wood" aria-hidden="true"></div>
+
+<style>
+#home{padding-top:var(--st);overflow:hidden}
+#hero{position:relative;height:clamp(150px,25dvh,230px);flex:none;overflow:hidden}
+#hero .mini{width:clamp(72px,12dvh,108px);left:50%;top:14px;margin-left:calc(clamp(72px,12dvh,108px)/-2);transform-origin:50% 150%;animation:fan .7s var(--ease) both}
+@keyframes fan{from{transform:rotate(0) translateY(30px)}}
+#hero h1{position:absolute;left:50%;bottom:6px;transform:translateX(-50%);white-space:nowrap;padding:9px 26px 12px;border-radius:12px;font-size:clamp(29px,8.6vw,42px);text-shadow:0 -1px 0 #000,0 1px 0 #ffffff30}
+.mini{position:absolute;aspect-ratio:5/7;border-radius:7%/5%;overflow:hidden;box-shadow:0 1px 4px #000a}.mini svg{display:block;width:100%;height:100%}.mini.b{background:var(--back) center/100% 100%}
+#tabs{position:relative;display:grid;grid-template-columns:1fr 1fr;margin:8px 12px;padding:4px;border-radius:12px;background:#1b0d06cc;flex:none}
+#tabs button{background:none;box-shadow:none;z-index:1;min-height:44px}#tabs button[aria-selected=true]{color:#2a1405;text-shadow:none}
+#tabs i{position:absolute;inset:4px auto 4px 4px;width:calc(50% - 4px);border-radius:9px;background:var(--gold);transition:transform .3s var(--ease)}#tabs.r i{transform:translateX(100%)}
+#pager{flex:1;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none}#pager::-webkit-scrollbar,.gridw::-webkit-scrollbar{display:none}
+.gridw{flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always;overflow-y:auto;scrollbar-width:none;padding:2px 12px 14px}
+.games{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.game{display:block;padding:0;text-align:left;overflow:hidden;border-radius:12px}
+.pic{position:relative;display:block;height:104px;overflow:hidden;background:var(--patch,#1d6b46);box-shadow:inset 0 0 22px #0007}
+.game b{display:block;padding:8px 10px 0;font:400 17px/1.1 Bevan,Rockwell,serif}.game small{display:block;padding:3px 10px 10px;font:500 14px/1.2 "Alegreya Sans",sans-serif}
+#off{flex:none;text-align:center;font-weight:800;margin:0 12px;padding:8px;border-radius:9px;background:#1b0d06d9}
+#foot{flex:none;display:grid;grid-template-columns:1fr;gap:8px;padding:8px 12px max(12px,var(--sb))}#cont small{display:block;font-size:14px}#foot.two{grid-template-columns:1.5fr 1fr}
+</style>
+<section id="home" class="scr" aria-label="Game list">
+<div id="hero"><div id="hfan" aria-hidden="true"></div><h1 class="sign">Card table</h1></div>
+<div id="tabs" role="tablist"><i></i><button role="tab" id="t0" aria-selected="true">Single player</button><button role="tab" id="t1" aria-selected="false">Multiplayer</button></div>
+<div id="pager"><div class="gridw"><div class="games" id="g0"></div></div><div class="gridw"><div class="games" id="g1"></div></div></div>
+<p id="off" role="status" hidden></p><div id="foot"><button id="cont" class="hot" hidden></button><button id="look">Customize</button></div>
+</section>
+
+<style>
+#table{padding:0 8px max(8px,var(--sb))}
+#sign{position:relative;margin-top:-4px;padding:calc(10px + var(--st)) 24px 11px;border-radius:0 0 14px 14px;flex:none;z-index:2}
+#sign>i{position:absolute;bottom:9px;width:9px;height:9px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ddd,#555 60%,#222)}#sign>i:first-of-type{left:9px}#sign>i:last-of-type{right:9px}
+#sign h2{font-size:clamp(19px,5.6vw,30px);text-align:center;text-shadow:0 -1px 0 #000,0 1px 0 #ffffff30;padding:0 30px;min-height:31px;display:grid;place-items:center}
+#rules{position:absolute;right:8px;top:calc(3px + var(--st));width:44px;height:44px;min-height:0;padding:0;border-radius:50%;background:none;box-shadow:none}#rules span{display:grid;place-items:center;width:28px;height:28px;margin:auto;border-radius:50%;border:2px solid #fff0d2aa}
+.meta{display:flex;justify-content:space-between;gap:10px;margin-top:2px;font-weight:800;font-size:16px}
+.bar{height:22px;border-radius:11px;background:#1b0a06;box-shadow:inset 0 2px 5px #000,0 1px 0 #ffffff38;padding:3px}#sign .bar{margin-top:6px}.bar i{display:block;height:100%;border-radius:8px;background:linear-gradient(#ff7a62,#d3202c 45%,#8f0d1d);transition:width .5s}
+#stage{position:relative;flex:1;margin:10px 0;touch-action:none}
+#acts{display:flex;gap:8px;height:48px;margin-bottom:9px;flex:none;justify-content:center}#acts button{flex:1;max-width:340px;padding:4px 8px}#acts .su{font-size:0}#acts svg{width:30px;height:30px;display:block;margin:auto}
+#nav{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:7px;flex:none}#nav button{padding:6px 2px;font-size:16px}
+.c{position:absolute;left:0;top:0;width:var(--cw);height:calc(var(--cw)*1.4);transition:transform var(--sp) var(--ease) var(--dl,0s),opacity .3s;cursor:pointer;outline-offset:3px;touch-action:none}
+.in{display:block;width:100%;height:100%;transform-style:preserve-3d;transform:perspective(900px) rotateY(180deg);transition:transform var(--sp) var(--dl,0s)}.up>.in{transform:perspective(900px) rotateY(0)}
+.f{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:7%/5%;overflow:hidden;box-shadow:0 1px 4px #0009}.f svg{display:block;width:100%;height:100%}.bk{transform:rotateY(180deg);background:var(--back) center/100% 100%}
+.ns .f{box-shadow:0 0 0 .5px #0005}.sel .f{box-shadow:0 0 0 4px var(--gold),0 10px 16px #000a}.dim .fr::after{content:"";position:absolute;inset:0;background:#0006}.now,.now *{transition:none!important}.drag{transition:none!important}.drag .f{box-shadow:0 14px 22px #000b}
+.no{animation:no .3s}@keyframes no{25%{margin-left:-6px}50%{margin-left:5px}75%{margin-left:-3px}}
+.slot{position:absolute;width:var(--cw);height:calc(var(--cw)*1.4);border-radius:7px;background:#0000002e;box-shadow:inset 0 2px 7px #0009,0 1px 0 #ffffff1f;display:grid;place-items:center;text-align:center;font-weight:800;font-size:min(15px,calc(var(--cw)*.23));color:#fff0d2cc;cursor:pointer}.slot svg{width:46%;fill:#fff0d2;opacity:.33}
+.hi{position:absolute;z-index:4000;width:var(--cw);height:calc(var(--cw)*1.4);border-radius:7px;box-shadow:0 0 0 4px var(--gold),0 0 20px #ffd75e99;pointer-events:none;animation:in .2s}.hint{animation:hint 1.3s both}@keyframes in{from{opacity:0}}@keyframes hint{0%,100%{opacity:0}20%,50%,80%{opacity:1}35%,65%{opacity:.3}}
+.tag{position:absolute;z-index:3000;pointer-events:none;transform:translate(-50%,-50%);background:#1b0d06;border-radius:9px;padding:1px 9px;font-weight:800;font-size:15px;white-space:nowrap;box-shadow:0 2px 5px #0009}.tag.y{background:var(--gold);color:#2a1405;z-index:4100}
+.note{position:absolute;background:#1b0d06d9;border-radius:9px;padding:6px 10px;display:grid;place-content:center;text-align:center;font-size:16px;line-height:1.2}.note:empty{display:none}.note b{display:block;font-size:19px}.sbar{position:absolute}.sbar b{position:absolute;inset:0;display:grid;place-items:center;font-size:15px;text-shadow:0 1px 3px #000}
+#toast{position:absolute;z-index:4500;left:50%;top:46%;transform:translate(-50%,-50%);width:max-content;max-width:88%;padding:10px 22px 13px;border-radius:12px;font:400 25px/1.1 Bevan,Rockwell,serif;text-align:center;background:#1b0d06ee;opacity:0;pointer-events:none}#toast.go{animation:toast 1.4s}@keyframes toast{0%{opacity:0;transform:translate(-50%,-30%)}16%,75%{opacity:1;transform:translate(-50%,-50%)}100%{opacity:0}}
+#curtain{position:absolute;z-index:4600;left:50%;top:48%;width:min(86%,360px);transform:translate(-50%,-50%);padding:20px;border-radius:14px;text-align:center;display:grid;gap:12px;animation:drop .4s var(--ease)}@keyframes drop{from{opacity:0;transform:translate(-50%,-75%)}}
+#felt{position:fixed;inset:0;width:100%;height:100%;z-index:900}
+</style>
+<section id="table" class="scr off" aria-label="Card table">
+<header id="sign" class="sign"><i></i><i></i><h2 id="ttl"></h2><button id="rules" aria-label="Rules"><span>?</span></button><div class="meta"><span id="ml"></span><span id="mr" aria-live="polite"></span></div><div class="bar" id="hbar" hidden><i></i></div></header>
+<main id="stage"><div id="toast" role="status"></div><div id="curtain" class="sign" hidden><h2 id="cw1"></h2><p id="cw2"></p><button id="cgo" class="hot"></button></div></main>
+<div id="acts"></div>
+<nav id="nav"><button id="nhome">Games</button><button id="undo">Undo</button><button id="hint">Hint</button><button id="nnew">New</button><button id="nlook">Look</button></nav>
+</section>
+
+<style>
+dialog{border:0;padding:0;color:var(--cream);width:min(94vw,520px);max-height:88dvh;border-radius:14px;background:var(--dark) var(--sign,none);background-size:500px 300px;box-shadow:0 0 0 3px #0008,0 20px 50px #000;overflow:hidden}
+dialog[open]{display:flex;animation:pop .28s var(--ease)}@keyframes pop{from{opacity:0;transform:translateY(40px) scale(.96)}}dialog::backdrop{background:#000a;animation:in .28s}
+.pad{flex:1;overflow-y:auto;padding:18px 16px;display:grid;gap:12px;background:#1b0d06b0;align-content:start}
+dialog h2{font-size:27px}dialog h3{font-size:19px;margin-top:6px}dialog ul{margin:0;padding-left:20px}dialog li{margin:5px 0}.pad .pic{height:128px;border-radius:9px;margin:0 0 2px}.row{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px}
+.sw{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}.sw button{padding:4px;font-size:14px;min-height:56px;text-shadow:0 1px 3px #000,0 0 5px #000;background-size:400px 240px}[aria-pressed=true]{outline:3px solid var(--gold);outline-offset:2px}
+#sback{grid-template-columns:repeat(5,1fr)}#sback button{aspect-ratio:5/7;background-size:100% 100%;min-height:0;box-shadow:0 2px 5px #0009}#sink{grid-template-columns:repeat(9,1fr);gap:7px}#sink>*{min-height:0;aspect-ratio:1;border-radius:50%;padding:0;width:100%}#sink [aria-pressed=true]{outline-offset:1px}
+input[type=color]{display:block;width:100%;height:46px;padding:0;border:0;border-radius:9px;background:none;cursor:pointer}#sink input{height:auto;overflow:hidden;background:conic-gradient(red,#ff0,#0c0,#0cc,#00f,#f0f,red);position:relative}#sink input::-webkit-color-swatch-wrapper,#sink input::-webkit-color-swatch{opacity:0}
+#prev{position:relative;height:150px;border-radius:9px;background:var(--table);background-size:640px 384px;overflow:hidden;flex:none}#prev .mini{width:84px;top:16px}
+#dlook .top{display:grid;gap:10px;padding:14px 16px 10px;background:#1b0d06b0}#dlook .in2{display:flex;flex-direction:column;flex:1;max-height:88dvh}
+select,input[type=text]{width:100%;height:46px;border-radius:9px;border:2px solid #a8702f;background:#1b0d06;color:var(--cream);font:800 16px "Alegreya Sans",sans-serif;padding:0 10px}label{display:grid;gap:4px;font-weight:800}.ck{display:flex;align-items:center;gap:10px;min-height:44px}.ck input{width:26px;height:26px;accent-color:#d3202c;margin:0}input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--gold)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:end}#dend .pad{text-align:center}#score{font:800 72px/1 Bitter,Georgia,serif;color:var(--gold)}.quiet{background:none;box-shadow:none;color:var(--gold);text-decoration:underline;text-underline-offset:3px}dialog small{font-size:14px}
+</style>
+<dialog id="dgame" aria-labelledby="gt"><div class="pad"><span class="pic" id="gp"></span><h2 id="gt"></h2><p id="gb"></p><div id="gstat"></div><button id="gres" class="hot">Continue game</button><button id="gplay" class="hot">Play</button><div id="gopt" class="row"></div><h3>How to play</h3><ul id="gr"></ul><button data-close>Close</button></div></dialog>
+<dialog id="dend" aria-labelledby="eh"><div class="pad"><h2 id="eh"></h2><div id="score"></div><p id="ew"></p><p id="eb"></p><button id="again" class="hot">Play again</button><div class="row"><button data-close>See the table</button><button id="ehome">All games</button></div></div></dialog>
+<dialog id="dlook" aria-label="Customize"><div class="in2"><div class="top"><div class="row" style="align-items:center"><h2>Customize</h2><button data-close class="hot">Done</button></div><div id="prev" aria-hidden="true"></div></div><div class="pad">
+<h3 style="margin:0">Table</h3><div class="sw" id="stable"></div><label for="own" id="lown">Your table color<input type="color" id="own"></label>
+<h3>Card back</h3><div class="sw" id="sback"></div><div class="sw" id="sink"></div>
+<h3>Card front</h3><div class="row" id="sfront"></div><div class="row" id="spaper"></div><label class="ck" for="four"><input type="checkbox" id="four">Four suit colors</label>
+<h3>Play</h3><div class="two"><label for="shuf">Shuffle<select id="shuf"></select></label><label for="pace">Card speed<select id="pace"><option value="1.6">Relaxed</option><option value="1">Normal</option><option value=".55">Fast</option></select></label><label for="skill">Computer skill<select id="skill"><option value="0">Easy</option><option value="1">Normal</option><option value="2">Hard</option></select></label><label for="draw">Solitaire draw<select id="draw"><option value="1">1 card</option><option value="3">3 cards</option></select></label><label for="n0">Player 1 name<input type="text" id="n0" maxlength="12" autocomplete="off"></label><label for="n1">Player 2 name<input type="text" id="n1" maxlength="12" autocomplete="off"></label></div>
+<h3>Sound</h3><div class="two"><label class="ck" for="son"><input type="checkbox" id="son">Sound effects</label><input type="range" id="vol" min="0" max="100" aria-label="Volume"></div>
+<p id="offs"></p><button id="wipe">Clear scores</button>
+<p><small>Kings, queens and jacks are from Adrian Kennard’s public-domain deck. The painted backs and some sounds come from The Battle for Wesnoth (GNU GPL v2 or later), as in the Scoundrel site. Scoundrel was designed by Zach Gage and Kurt Bieg.</small></p>
+</div></div></dialog>
+<script src="art.js"></script><script src="core.js"></script><script src="shuffle.js"></script><script src="games.js"></script><script src="app.js"></script><script src="offline.js"></script>
+</body></html>
