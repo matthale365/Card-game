@@ -1,5 +1,5 @@
-/* Saves every file so the games open with no internet. Change VERSION with every update, or phones keep the old one. */
-const VERSION='3',CACHE='card-table-'+VERSION;
+/* Saves every file so the games open with no internet. Change VERSION here and in offline.js with every update, or phones keep the old one. */
+const VERSION='4',CACHE='card-table-'+VERSION;
 const FILES=[
  "./",
  "app.js",

@@ -13,6 +13,6 @@ Ten quick card games for your phone: Solitaire, Scoundrel, Golf, Pyramid, Kings 
 - `games.js`: the rules and layout of each game
 - `art.js`, `shuffle.js`: cards, tables and shuffle animations
 - `app.js`: start screen and customizing
-- `offline.js`, `sw.js`: offline play. **Change `VERSION` in `sw.js` with every update**, and list any new file there.
+- `offline.js`, `sw.js`: offline play. **Change `VERSION` in `sw.js` and the version in `offline.js` with every update**, and list any new file there.
 
 It's a static site with no build step. See [CREDITS.md](CREDITS.md) for artists and licenses.

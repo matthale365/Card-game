@@ -12,12 +12,20 @@ function wake(){if(A.ctx){if(A.ctx.state!=='running')A.ctx.resume();return}const
 function level(){if(A.ctx)A.g.gain.value=opt.sfx?(opt.vol/100)**1.5:0}
 function play(n,delay=0,vol=1,vary=.06){if(!A.ctx||!A.buf[n]||!opt.sfx)return;const s=A.ctx.createBufferSource(),g=A.ctx.createGain();s.buffer=A.buf[n];s.playbackRate.value=1+(Math.random()*2-1)*vary;g.gain.value=vol;s.connect(g).connect(A.g);s.start(A.ctx.currentTime+delay);return s}
 for(const t of['pointerdown','touchend','click'])addEventListener(t,wake,true);
-/* No zooming. iPhones can zoom on a fast double tap or a pinch whatever the page asks, so those touches are stopped here. A fast second tap on a button still counts as a tap. */
-for(const t of['gesturestart','gesturechange','dblclick'])document.addEventListener(t,e=>e.preventDefault(),{passive:false});
-document.addEventListener('touchstart',e=>{if(e.touches.length>1||(e.target.closest('#stage')&&!e.target.closest('button')))if(e.cancelable)e.preventDefault()},{passive:false});
-{let at=0,x=0,y=0,sx=0,sy=0;document.addEventListener('touchstart',e=>{const t=e.changedTouches[0];sx=t.clientX;sy=t.clientY},{passive:true});
-document.addEventListener('touchend',e=>{const t=e.changedTouches[0],now=e.timeStamp,still=Math.hypot(t.clientX-sx,t.clientY-sy)<10,quick=still&&now-at<400&&Math.hypot(t.clientX-x,t.clientY-y)<60;at=still?now:0;x=t.clientX;y=t.clientY;
-  if(!quick||!e.cancelable||e.defaultPrevented||e.target.closest('input,select,label'))return;e.preventDefault();(e.target.closest('button')||document.getElementById('felt'))?.click()},{passive:false})}
+/* No zooming. iPhones zoom on a double tap even with touch-action: manipulation, so the page never lets the phone see a tap at all:
+   each tap's default is cancelled and a click is sent by hand. Scrolling, sliders, menus and text boxes keep their normal touch. */
+{const T=new Map,own='select,a,input:not([type=checkbox])',native=e=>{const l=e.closest('label');return e.closest(own)||(l&&l.querySelector(own))};let rolled=0;
+document.addEventListener('scroll',()=>rolled=performance.now(),true);
+for(const t of['gesturestart','gesturechange','gestureend','dblclick'])document.addEventListener(t,e=>e.preventDefault(),{passive:false});
+document.addEventListener('touchstart',e=>{for(const t of e.changedTouches){const b=t.target.closest?.('button');b?.classList.add('press');T.set(t.identifier,{x:t.clientX,y:t.clientY,b,go:performance.now()-rolled>120})}
+  if(e.cancelable&&(e.touches.length>1||e.target.closest('#table,#felt')))e.preventDefault()},{passive:false});
+document.addEventListener('touchmove',e=>{if(e.cancelable&&(e.touches.length>1||e.target.closest('#table,#felt')))e.preventDefault()},{passive:false});
+const end=e=>{for(const t of e.changedTouches){const s=T.get(t.identifier),n=t.target;T.delete(t.identifier);s?.b?.classList.remove('press');if(!s||e.type!=='touchend'||!e.cancelable||!n.closest||native(n))continue;
+  const still=Math.hypot(t.clientX-s.x,t.clientY-s.y)<14;if(!still&&!n.closest('#table,#felt'))continue;e.preventDefault();if(!still||!s.go)continue;
+  const f=document.activeElement;if(f&&f.matches('input[type=text]'))f.blur();const b=n.closest('button');if(b?.disabled||(n.closest('#stage')&&!b))continue;n.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,view:window,clientX:t.clientX,clientY:t.clientY}))}};
+document.addEventListener('touchend',end,{passive:false});document.addEventListener('touchcancel',end);
+/* If the page ever does end up zoomed, put it back instead of leaving the player stuck. */
+const vv=window.visualViewport,vm=document.querySelector('meta[name=viewport]'),vc=vm.content;let vt=0;vv?.addEventListener('resize',()=>{clearTimeout(vt);if(vv.scale>1.02)vt=setTimeout(()=>{vm.content=vc.replace('maximum-scale=1','maximum-scale=1.01');requestAnimationFrame(()=>vm.content=vc)},250)})}
 /* ---------- Table state ---------- */
 let G=null,S=null,hist=[],els={},sel=null,lock=true,run=0,timer=0,zones={},pos={},L={},extras={},base='',newArm=0;
 const stage=$('stage'),duo=()=>S.duo,names=p=>S.duo?opt['n'+p]||'Player '+(p+1):p?'Computer':'You',pace=ms=>ms*(+opt.pace*.6+.4);

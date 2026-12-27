@@ -3,7 +3,6 @@
 <title>Card table</title>
 <meta name="claude:search" content="A phone app with ten quick card games on a wooden table: Solitaire, Scoundrel, Golf, Pyramid, Kings in the Corner, Speed, Crazy Eights, Go Fish, Memory and War. Games are sorted into single player and multiplayer, with computer opponents or two people sharing one phone. Each game opens with a random shuffle animation. Tables, card backs, colors and card faces can be customized.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<style>*{touch-action:manipulation}/* no double-tap zoom */</style>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png"><link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Card Table"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#94602f">
@@ -13,12 +12,12 @@
 @font-face{font-family:"Alegreya Sans";font-weight:800;src:url(fonts/as800.woff2);font-display:swap}
 @font-face{font-family:Bitter;font-weight:800;src:url(fonts/bitter800.woff2);font-display:swap}
 :root{color-scheme:dark;--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--cream:#fff0d2;--dark:#2a160a;--gold:#ffd75e;--ease:cubic-bezier(.3,.8,.35,1);--sp:.45s}
-*{box-sizing:border-box;min-width:0;touch-action:manipulation}html{height:100%}html,body{overscroll-behavior:none}body{position:relative;height:var(--H,100%)}
+*{box-sizing:border-box;min-width:0;touch-action:pan-x pan-y}html{height:100%}html,body{overscroll-behavior:none}body{position:relative;height:var(--H,100%)}
 body{margin:0;overflow:hidden;color:var(--cream);font:500 17px/1.35 "Alegreya Sans",system-ui,sans-serif;background:#94602f;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;font-variant-numeric:lining-nums}
 #wood{position:absolute;inset:0;z-index:-1;background:var(--table,none);background-size:800px 480px}#wood::after{content:"";position:absolute;inset:0;background:radial-gradient(120% 80% at 50% 40%,#0000 45%,#0007)}
 h1,h2,h3,p{margin:0}h1,h2,h3{font-family:Bevan,Rockwell,Georgia,serif;font-weight:400;line-height:1.08}
-button{font:800 17px/1.15 "Alegreya Sans",system-ui,sans-serif;color:var(--cream);min-height:46px;border:0;border-radius:9px;padding:8px 14px;background:var(--dark) var(--sign,none);background-size:500px 300px;box-shadow:inset 0 1px 0 #ffffff3d,inset 0 -3px 0 #0006,0 3px 5px #0007;text-shadow:0 1px 2px #000c;cursor:pointer;touch-action:manipulation;transition:transform .12s}
-button:active:not(:disabled){transform:translateY(2px) scale(.98)}button:disabled{color:#fff0d277;cursor:default}
+button{font:800 17px/1.15 "Alegreya Sans",system-ui,sans-serif;color:var(--cream);min-height:46px;border:0;border-radius:9px;padding:8px 14px;background:var(--dark) var(--sign,none);background-size:500px 300px;box-shadow:inset 0 1px 0 #ffffff3d,inset 0 -3px 0 #0006,0 3px 5px #0007;text-shadow:0 1px 2px #000c;cursor:pointer;transition:transform .12s}
+button:active:not(:disabled),button.press:not(:disabled){transform:translateY(2px) scale(.98)}button:disabled{color:#fff0d277;cursor:default}
 .hot{background:var(--gold);color:#2a1405;text-shadow:none}:focus-visible{outline:3px solid var(--gold);outline-offset:2px}[hidden]{display:none!important}
 .sign{background:var(--dark) var(--sign,none);background-size:500px 300px;box-shadow:inset 0 -4px 0 #0007,inset 0 0 0 2px #0004,0 7px 14px #0009}
 /* Screens slide over one another; only transform and opacity move. */
@@ -61,7 +60,7 @@ button:active:not(:disabled){transform:translateY(2px) scale(.98)}button:disable
 #rules{position:absolute;right:8px;top:calc(3px + var(--st));width:44px;height:44px;min-height:0;padding:0;border-radius:50%;background:none;box-shadow:none}#rules span{display:grid;place-items:center;width:28px;height:28px;margin:auto;border-radius:50%;border:2px solid #fff0d2aa}
 .meta{display:flex;justify-content:space-between;gap:10px;margin-top:2px;font-weight:800;font-size:16px}
 .bar{height:22px;border-radius:11px;background:#1b0a06;box-shadow:inset 0 2px 5px #000,0 1px 0 #ffffff38;padding:3px}#sign .bar{margin-top:6px}.bar i{display:block;height:100%;border-radius:8px;background:linear-gradient(#ff7a62,#d3202c 45%,#8f0d1d);transition:width .5s}
-#stage{position:relative;flex:1;margin:10px 0;touch-action:none}#stage *:not(button){touch-action:none}
+#stage{position:relative;flex:1;margin:10px 0;touch-action:none}#table,#table *,#felt{touch-action:none}
 #acts{display:flex;gap:8px;height:48px;margin-bottom:9px;flex:none;justify-content:center}#acts button{flex:1;max-width:340px;padding:4px 8px}#acts .su{font-size:0}#acts svg{width:30px;height:30px;display:block;margin:auto}
 #nav{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:7px;flex:none}#nav button{padding:6px 2px;font-size:16px}
 .c{position:absolute;left:0;top:0;width:var(--cw);height:calc(var(--cw)*1.4);transition:transform var(--sp) var(--ease) var(--dl,0s),opacity .3s;cursor:pointer;outline-offset:3px;touch-action:none}
@@ -105,7 +104,7 @@ select,input[type=text]{width:100%;height:46px;border-radius:9px;border:2px soli
 <h3>Card front</h3><div class="row" id="sfront"></div><div class="row" id="spaper"></div><label class="ck" for="four"><input type="checkbox" id="four">Four suit colors</label>
 <h3>Play</h3><div class="two"><label for="shuf">Shuffle<select id="shuf"></select></label><label for="pace">Card speed<select id="pace"><option value="1.6">Relaxed</option><option value="1">Normal</option><option value=".55">Fast</option></select></label><label for="skill">Computer skill<select id="skill"><option value="0">Easy</option><option value="1">Normal</option><option value="2">Hard</option></select></label><label for="draw">Solitaire draw<select id="draw"><option value="1">1 card</option><option value="3">3 cards</option></select></label><label for="n0">Player 1 name<input type="text" id="n0" maxlength="12" autocomplete="off"></label><label for="n1">Player 2 name<input type="text" id="n1" maxlength="12" autocomplete="off"></label></div>
 <h3>Sound</h3><div class="two"><label class="ck" for="son"><input type="checkbox" id="son">Sound effects</label><input type="range" id="vol" min="0" max="100" aria-label="Volume"></div>
-<p id="offs"></p><button id="wipe">Clear scores</button>
+<p id="offs"></p><p id="ver"></p><button id="wipe">Clear scores</button>
 <p><small>Kings, queens and jacks are from Adrian Kennard’s public-domain deck. The painted backs and some sounds come from The Battle for Wesnoth (GNU GPL v2 or later), as in the Scoundrel site. Scoundrel was designed by Zach Gage and Kurt Bieg.</small></p>
 </div></div></dialog>
 <script src="art.js"></script><script src="core.js"></script><script src="shuffle.js"></script><script src="games.js"></script><script src="app.js"></script><script src="offline.js"></script>
