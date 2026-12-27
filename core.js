@@ -11,7 +11,13 @@ function wake(){if(A.ctx){if(A.ctx.state!=='running')A.ctx.resume();return}const
   A.ctx=new C;A.g=A.ctx.createGain();A.g.connect(A.ctx.destination);level();for(const n of['flip','slide','shuffle','tap','fan','drink','clang1','clang2','clang3','hit1','hit2','hit3','equip','door','win','lose'])fetch(`snd/${n}.mp3`).then(r=>r.arrayBuffer()).then(b=>new Promise((y,x)=>A.ctx.decodeAudioData(b,y,x))).then(b=>A.buf[n]=b).catch(()=>{})}
 function level(){if(A.ctx)A.g.gain.value=opt.sfx?(opt.vol/100)**1.5:0}
 function play(n,delay=0,vol=1,vary=.06){if(!A.ctx||!A.buf[n]||!opt.sfx)return;const s=A.ctx.createBufferSource(),g=A.ctx.createGain();s.buffer=A.buf[n];s.playbackRate.value=1+(Math.random()*2-1)*vary;g.gain.value=vol;s.connect(g).connect(A.g);s.start(A.ctx.currentTime+delay);return s}
-addEventListener('pointerdown',wake,true);addEventListener('click',wake,true);
+for(const t of['pointerdown','touchend','click'])addEventListener(t,wake,true);
+/* No zooming. iPhones can zoom on a fast double tap or a pinch whatever the page asks, so those touches are stopped here. A fast second tap on a button still counts as a tap. */
+for(const t of['gesturestart','gesturechange','dblclick'])document.addEventListener(t,e=>e.preventDefault(),{passive:false});
+document.addEventListener('touchstart',e=>{if(e.touches.length>1||(e.target.closest('#stage')&&!e.target.closest('button')))if(e.cancelable)e.preventDefault()},{passive:false});
+{let at=0,x=0,y=0,sx=0,sy=0;document.addEventListener('touchstart',e=>{const t=e.changedTouches[0];sx=t.clientX;sy=t.clientY},{passive:true});
+document.addEventListener('touchend',e=>{const t=e.changedTouches[0],now=e.timeStamp,still=Math.hypot(t.clientX-sx,t.clientY-sy)<10,quick=still&&now-at<400&&Math.hypot(t.clientX-x,t.clientY-y)<60;at=still?now:0;x=t.clientX;y=t.clientY;
+  if(!quick||!e.cancelable||e.defaultPrevented||e.target.closest('input,select,label'))return;e.preventDefault();(e.target.closest('button')||document.getElementById('felt'))?.click()},{passive:false})}
 /* ---------- Table state ---------- */
 let G=null,S=null,hist=[],els={},sel=null,lock=true,run=0,timer=0,zones={},pos={},L={},extras={},base='',newArm=0;
 const stage=$('stage'),duo=()=>S.duo,names=p=>S.duo?opt['n'+p]||'Player '+(p+1):p?'Computer':'You',pace=ms=>ms*(+opt.pace*.6+.4);

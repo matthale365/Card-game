@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <title>Card table</title>
 <meta name="claude:search" content="A phone app with ten quick card games on a wooden table: Solitaire, Scoundrel, Golf, Pyramid, Kings in the Corner, Speed, Crazy Eights, Go Fish, Memory and War. Games are sorted into single player and multiplayer, with computer opponents or two people sharing one phone. Each game opens with a random shuffle animation. Tables, card backs, colors and card faces can be customized.">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <style>*{touch-action:manipulation}/* no double-tap zoom */</style>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png"><link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
@@ -13,7 +13,7 @@
 @font-face{font-family:"Alegreya Sans";font-weight:800;src:url(fonts/as800.woff2);font-display:swap}
 @font-face{font-family:Bitter;font-weight:800;src:url(fonts/bitter800.woff2);font-display:swap}
 :root{color-scheme:dark;--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--cream:#fff0d2;--dark:#2a160a;--gold:#ffd75e;--ease:cubic-bezier(.3,.8,.35,1);--sp:.45s}
-*{box-sizing:border-box;min-width:0}html{height:100%}html,body{overscroll-behavior:none}body{position:relative;height:var(--H,100%)}
+*{box-sizing:border-box;min-width:0;touch-action:manipulation}html{height:100%}html,body{overscroll-behavior:none}body{position:relative;height:var(--H,100%)}
 body{margin:0;overflow:hidden;color:var(--cream);font:500 17px/1.35 "Alegreya Sans",system-ui,sans-serif;background:#94602f;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;font-variant-numeric:lining-nums}
 #wood{position:absolute;inset:0;z-index:-1;background:var(--table,none);background-size:800px 480px}#wood::after{content:"";position:absolute;inset:0;background:radial-gradient(120% 80% at 50% 40%,#0000 45%,#0007)}
 h1,h2,h3,p{margin:0}h1,h2,h3{font-family:Bevan,Rockwell,Georgia,serif;font-weight:400;line-height:1.08}
@@ -61,7 +61,7 @@ button:active:not(:disabled){transform:translateY(2px) scale(.98)}button:disable
 #rules{position:absolute;right:8px;top:calc(3px + var(--st));width:44px;height:44px;min-height:0;padding:0;border-radius:50%;background:none;box-shadow:none}#rules span{display:grid;place-items:center;width:28px;height:28px;margin:auto;border-radius:50%;border:2px solid #fff0d2aa}
 .meta{display:flex;justify-content:space-between;gap:10px;margin-top:2px;font-weight:800;font-size:16px}
 .bar{height:22px;border-radius:11px;background:#1b0a06;box-shadow:inset 0 2px 5px #000,0 1px 0 #ffffff38;padding:3px}#sign .bar{margin-top:6px}.bar i{display:block;height:100%;border-radius:8px;background:linear-gradient(#ff7a62,#d3202c 45%,#8f0d1d);transition:width .5s}
-#stage{position:relative;flex:1;margin:10px 0;touch-action:none}
+#stage{position:relative;flex:1;margin:10px 0;touch-action:none}#stage *:not(button){touch-action:none}
 #acts{display:flex;gap:8px;height:48px;margin-bottom:9px;flex:none;justify-content:center}#acts button{flex:1;max-width:340px;padding:4px 8px}#acts .su{font-size:0}#acts svg{width:30px;height:30px;display:block;margin:auto}
 #nav{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:7px;flex:none}#nav button{padding:6px 2px;font-size:16px}
 .c{position:absolute;left:0;top:0;width:var(--cw);height:calc(var(--cw)*1.4);transition:transform var(--sp) var(--ease) var(--dl,0s),opacity .3s;cursor:pointer;outline-offset:3px;touch-action:none}
