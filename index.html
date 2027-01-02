@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8">
+<html lang="en" class="mod"><head><meta charset="utf-8">
 <title>Card table</title>
-<meta name="claude:search" content="A phone app with ten quick card games on a wooden table: Solitaire, Scoundrel, Golf, Pyramid, Kings in the Corner, Speed, Crazy Eights, Go Fish, Memory and War. Games are sorted into single player and multiplayer, with computer opponents or two people sharing one phone. Each game opens with a random shuffle animation. Tables, card backs, colors and card faces can be customized.">
+<meta name="claude:search" content="A phone app with ten quick card games: Solitaire, Scoundrel, Golf, Pyramid, Kings in the Corner, Speed, Crazy Eights, Go Fish, Memory and War. Games are sorted into single player and multiplayer, with computer opponents or two people sharing one phone. It has a simple modern look in blue and purple gradients, or a wooden table. Each game opens with a random shuffle animation. Tables, card backs, colors and card faces can be customized.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png"><link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
-<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Card Table"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#94602f">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Card Table"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#0c1636">
 <style>
 @font-face{font-family:Bevan;src:url(fonts/bevan.woff2);font-display:swap}
 @font-face{font-family:"Alegreya Sans";font-weight:500;src:url(fonts/as500.woff2);font-display:swap}
@@ -24,7 +24,7 @@ button:active:not(:disabled),button.press:not(:disabled){transform:translateY(2p
 .scr{position:absolute;inset:0;margin:auto;max-width:900px;display:flex;flex-direction:column;transition:transform .42s var(--ease),opacity .3s,visibility 0s}
 .scr.off{opacity:0;visibility:hidden;pointer-events:none;transition:transform .42s var(--ease),opacity .3s,visibility 0s .42s}#home.off{transform:scale(.9) translateY(-5%)}#table.off{transform:translateY(12%) scale(1.03)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style></head><body><div id="wood" aria-hidden="true"></div>
+</style></head><body><link rel="stylesheet" href="modern.css"><div id="wood" aria-hidden="true"></div>
 
 <style>
 #home{padding-top:var(--st);overflow:hidden}
@@ -39,8 +39,8 @@ button:active:not(:disabled),button.press:not(:disabled){transform:translateY(2p
 #pager{flex:1;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none}#pager::-webkit-scrollbar,.gridw::-webkit-scrollbar{display:none}
 .gridw{flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always;overflow-y:auto;scrollbar-width:none;padding:2px 12px 14px}
 .games{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
-.game{display:block;padding:0;text-align:left;overflow:hidden;border-radius:12px}
-.pic{position:relative;display:block;height:104px;overflow:hidden;background:var(--patch,#1d6b46);box-shadow:inset 0 0 22px #0007}
+.game{display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;padding:0;text-align:left;overflow:hidden;border-radius:12px}
+.pic{position:relative;display:block;flex:none;height:104px;overflow:hidden;background:var(--patch,#1d6b46);box-shadow:inset 0 0 22px #0007}
 .game b{display:block;padding:8px 10px 0;font:400 17px/1.1 Bevan,Rockwell,serif}.game small{display:block;padding:3px 10px 10px;font:500 14px/1.2 "Alegreya Sans",sans-serif}
 #off{flex:none;text-align:center;font-weight:800;margin:0 12px;padding:8px;border-radius:9px;background:#1b0d06d9}
 #foot{flex:none;display:grid;grid-template-columns:1fr;gap:8px;padding:8px 12px max(12px,var(--sb))}#cont small{display:block;font-size:14px}#foot.two{grid-template-columns:1.5fr 1fr}
@@ -92,14 +92,14 @@ dialog h2{font-size:27px}dialog h3{font-size:19px;margin-top:6px}dialog ul{margi
 #sback{grid-template-columns:repeat(5,1fr)}#sback button{aspect-ratio:5/7;background-size:100% 100%;min-height:0;box-shadow:0 2px 5px #0009}#sink{grid-template-columns:repeat(9,1fr);gap:7px}#sink>*{min-height:0;aspect-ratio:1;border-radius:50%;padding:0;width:100%}#sink [aria-pressed=true]{outline-offset:1px}
 input[type=color]{display:block;width:100%;height:46px;padding:0;border:0;border-radius:9px;background:none;cursor:pointer}#sink input{height:auto;overflow:hidden;background:conic-gradient(red,#ff0,#0c0,#0cc,#00f,#f0f,red);position:relative}#sink input::-webkit-color-swatch-wrapper,#sink input::-webkit-color-swatch{opacity:0}
 #prev{position:relative;height:150px;border-radius:9px;background:var(--table);background-size:640px 384px;overflow:hidden;flex:none}#prev .mini{width:84px;top:16px}
-#dlook .top{display:grid;gap:10px;padding:14px 16px 10px;background:#1b0d06b0}#dlook .in2{display:flex;flex-direction:column;flex:1;max-height:88dvh}
+#dlook .top{display:grid;gap:10px;padding:14px 16px 10px;background:#1b0d06b0}#dlook .top .row{grid-template-columns:1fr minmax(110px,auto)}#dlook .in2{display:flex;flex-direction:column;flex:1;max-height:88dvh}
 select,input[type=text]{width:100%;height:46px;border-radius:9px;border:2px solid #a8702f;background:#1b0d06;color:var(--cream);font:800 16px "Alegreya Sans",sans-serif;padding:0 10px}label{display:grid;gap:4px;font-weight:800}.ck{display:flex;align-items:center;gap:10px;min-height:44px}.ck input{width:26px;height:26px;accent-color:#d3202c;margin:0}input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--gold)}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:end}#dend .pad{text-align:center}#score{font:800 72px/1 Bitter,Georgia,serif;color:var(--gold)}.quiet{background:none;box-shadow:none;color:var(--gold);text-decoration:underline;text-underline-offset:3px}dialog small{font-size:14px}
 </style>
 <dialog id="dgame" aria-labelledby="gt"><div class="pad"><span class="pic" id="gp"></span><h2 id="gt"></h2><p id="gb"></p><div id="gstat"></div><button id="gres" class="hot">Continue game</button><button id="gplay" class="hot">Play</button><div id="gopt" class="row"></div><h3>How to play</h3><ul id="gr"></ul><button data-close>Close</button></div></dialog>
 <dialog id="dend" aria-labelledby="eh"><div class="pad"><h2 id="eh"></h2><div id="score"></div><p id="ew"></p><p id="eb"></p><button id="again" class="hot">Play again</button><div class="row"><button data-close>See the table</button><button id="ehome">All games</button></div></div></dialog>
 <dialog id="dlook" aria-label="Customize"><div class="in2"><div class="top"><div class="row" style="align-items:center"><h2>Customize</h2><button data-close class="hot">Done</button></div><div id="prev" aria-hidden="true"></div></div><div class="pad">
-<h3 style="margin:0">Table</h3><div class="sw" id="stable"></div><label for="own" id="lown">Your table color<input type="color" id="own"></label>
+<h3 style="margin:0">App style</h3><div class="row" id="slook"></div><h3 id="htab">Table</h3><div class="sw" id="stable"></div><label for="own" id="lown">Your table color<input type="color" id="own"></label>
 <h3>Card back</h3><div class="sw" id="sback"></div><div class="sw" id="sink"></div>
 <h3>Card front</h3><div class="row" id="sfront"></div><div class="row" id="spaper"></div><label class="ck" for="four"><input type="checkbox" id="four">Four suit colors</label>
 <h3>Play</h3><div class="two"><label for="shuf">Shuffle<select id="shuf"></select></label><label for="pace">Card speed<select id="pace"><option value="1.6">Relaxed</option><option value="1">Normal</option><option value=".55">Fast</option></select></label><label for="skill">Computer skill<select id="skill"><option value="0">Easy</option><option value="1">Normal</option><option value="2">Hard</option></select></label><label for="draw">Solitaire draw<select id="draw"><option value="1">1 card</option><option value="3">3 cards</option></select></label><label for="n0">Player 1 name<input type="text" id="n0" maxlength="12" autocomplete="off"></label><label for="n1">Player 2 name<input type="text" id="n1" maxlength="12" autocomplete="off"></label></div>

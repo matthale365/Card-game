@@ -1,5 +1,5 @@
 /* Saves every file so the games open with no internet. Change VERSION here and in offline.js with every update, or phones keep the old one. */
-const VERSION='4',CACHE='card-table-'+VERSION;
+const VERSION='5',CACHE='card-table-'+VERSION;
 const FILES=[
  "./",
  "app.js",
@@ -24,6 +24,8 @@ const FILES=[
  "fonts/as800.woff2",
  "fonts/bevan.woff2",
  "fonts/bitter800.woff2",
+ "fonts/fig500.woff2",
+ "fonts/fig600.woff2",
  "games.js",
  "icons/apple-touch-icon.png",
  "icons/favicon-32.png",
@@ -31,6 +33,7 @@ const FILES=[
  "icons/icon-512.png",
  "index.html",
  "manifest.webmanifest",
+ "modern.css",
  "offline.js",
  "shuffle.js",
  "snd/clang1.mp3",

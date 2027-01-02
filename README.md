@@ -9,6 +9,7 @@ Ten quick card games for your phone: Solitaire, Scoundrel, Golf, Pyramid, Kings 
 ## Files
 
 - `index.html`: the page and styles
+- `modern.css`: the Modern look (the Wood look is in `index.html`)
 - `core.js`: the table engine (dragging, undo, turns, saving)
 - `games.js`: the rules and layout of each game
 - `art.js`, `shuffle.js`: cards, tables and shuffle animations

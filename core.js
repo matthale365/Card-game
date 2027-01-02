@@ -1,9 +1,11 @@
 /* The table engine: settings, sound, card elements, tapping and dragging, undo, turns and saving. Each game in games.js only describes its rules and layout. */
 const $=i=>document.getElementById(i),KEY='card-table-v1',calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
-const opt={table:0,own:'#2d7f86',back:0,ink:INKS[0],front:'big',paper:'white',four:false,shuf:'random',pace:'1',skill:'1',draw:'1',n0:'Player 1',n1:'Player 2',sfx:true,vol:80,tab:0};
+/* Each look keeps its own table, card front and card back. */
+const LOOKS={mod:{table:9,back:9,front:'glass'},wood:{table:0,back:0,front:'big'}};
+const opt={look:'mod',sets:{},...LOOKS.mod,own:'#2d7f86',ink:INKS[0],paper:'white',four:false,shuf:'random',pace:'1',skill:'1',draw:'1',n0:'Player 1',n1:'Player 2',sfx:true,vol:80,tab:0};
 let stats={},saves={};
 const store=()=>{try{localStorage.setItem(KEY,JSON.stringify({opt,stats,saves}))}catch(e){}};
-try{const d=JSON.parse(localStorage.getItem(KEY));if(d){Object.assign(opt,d.opt);stats=d.stats||{};saves=d.saves||{}}}catch(e){}
+try{const d=JSON.parse(localStorage.getItem(KEY));if(d){const o=d.opt||{};Object.assign(opt,o);if(!o.look){opt.sets={wood:{table:o.table||0,back:o.back||0,front:o.front||'big'}};Object.assign(opt,{look:'mod'},LOOKS.mod)}stats=d.stats||{};saves=d.saves||{}}}catch(e){}
 const mix=d=>{for(let i=d.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[d[i],d[j]]=[d[j],d[i]]}return d},any=a=>a[Math.random()*a.length|0],last=a=>a[a.length-1],pack=()=>['s','h','c','d'].flatMap(s=>[...Array(13)].map((_,i)=>s+(i+1)));
 /* ---------- Sound ---------- */
 const A={buf:{}};

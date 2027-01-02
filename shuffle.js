@@ -6,8 +6,8 @@ async function runShuffle(kind,home,back){
   const cl=x=>Math.max(0,Math.min(1,x)),io=x=>{x=cl(x);return x*x*(3-2*x)},mixv=(a,c,t)=>a+(c-a)*t,rnd=(a,b)=>a+Math.random()*(b-a);
   /* A flat card: centre, width, turn, squash (for flips). */
   const spr=(x,y,w,r=0,sx=1,shade=.25)=>{const h=w*1.4,f=Math.abs(sx)<.02?.02:sx;g.setTransform(q,0,0,q,0,0);g.translate(x,y);g.rotate(r);g.scale(Math.abs(f),1);
-    g.fillStyle=`rgba(0,0,0,${shade})`;g.beginPath();g.roundRect(-w/2+1,-h/2+2.5,w,h,w*.07);g.fill();
-    if(f>0)g.drawImage(back,-w/2,-h/2,w,h);else{g.fillStyle='#fbf6ea';g.beginPath();g.roundRect(-w/2,-h/2,w,h,w*.07);g.fill();g.strokeStyle='#0003';g.lineWidth=1;g.stroke()}};
+    g.fillStyle=`rgba(0,0,0,${shade})`;g.beginPath();g.roundRect(-w/2+1,-h/2+2.5,w,h,w*CR());g.fill();
+    if(f>0)g.drawImage(back,-w/2,-h/2,w,h);else{g.fillStyle=EDGE();g.beginPath();g.roundRect(-w/2,-h/2,w,h,w*CR());g.fill();g.strokeStyle='#0003';g.lineWidth=1;g.stroke()}};
   const wipe=()=>{g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,cv.width,cv.height)};
   const hw=home.s*100,big=Math.min(vw*.36,vh*.2,190),mx=vw/2,my=vh*.47;
   const pile=(n,x,y,w,from=0)=>{for(let i=0;i<n;i++)spr(x+(i+from)*.16,y-(i+from)*.42,w,0,1,.08)};
@@ -39,7 +39,7 @@ async function runShuffle(kind,home,back){
     sound=['fan',3,650,60];
   }else{
     const top=document.createElement('canvas');top.width=448;top.height=320;{const x=top.getContext('2d');x.setTransform(0,1,-1,0,448,0);x.drawImage(back,0,0,320,448)}
-    const edge=document.createElement('canvas');edge.width=448;edge.height=320;{const x=edge.getContext('2d');x.fillStyle='#eadfc6';x.beginPath();x.roundRect(0,0,448,320,22);x.fill()}
+    const edge=document.createElement('canvas');edge.width=448;edge.height=320;{const x=edge.getContext('2d');x.fillStyle=opt.front==='glass'?EDGE():'#eadfc6';x.beginPath();x.roundRect(0,0,448,320,320*CR());x.fill()}
     const mid={x:vw/2,y:vh*.52,s:Math.min(vw/272,2.5)};
   const N=17,L=140,T=1.15,SEG=9,cl=x=>Math.max(0,Math.min(1,x)),io=x=>{x=cl(x);return x*x*(3-2*x)},mixv=(a,c,t)=>a+(c-a)*t;
   /* Times in ms: fly in, cut, bend up, release one by one, bridge, square up, fly home. */
