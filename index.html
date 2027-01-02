@@ -57,12 +57,14 @@ button:active:not(:disabled),button.press:not(:disabled){transform:translateY(2p
 #sign{position:relative;margin-top:-4px;padding:calc(10px + var(--st)) 24px 11px;border-radius:0 0 14px 14px;flex:none;z-index:2}
 #sign>i{position:absolute;bottom:9px;width:9px;height:9px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ddd,#555 60%,#222)}#sign>i:first-of-type{left:9px}#sign>i:last-of-type{right:9px}
 #sign h2{font-size:clamp(19px,5.6vw,30px);text-align:center;text-shadow:0 -1px 0 #000,0 1px 0 #ffffff30;padding:0 30px;min-height:31px;display:grid;place-items:center}
-#rules{position:absolute;right:8px;top:calc(3px + var(--st));width:44px;height:44px;min-height:0;padding:0;border-radius:50%;background:none;box-shadow:none}#rules span{display:grid;place-items:center;width:28px;height:28px;margin:auto;border-radius:50%;border:2px solid #fff0d2aa}
 .meta{display:flex;justify-content:space-between;gap:10px;margin-top:2px;font-weight:800;font-size:16px}
 .bar{height:22px;border-radius:11px;background:#1b0a06;box-shadow:inset 0 2px 5px #000,0 1px 0 #ffffff38;padding:3px}#sign .bar{margin-top:6px}.bar i{display:block;height:100%;border-radius:8px;background:linear-gradient(#ff7a62,#d3202c 45%,#8f0d1d);transition:width .5s}
 #stage{position:relative;flex:1;margin:10px 0;touch-action:none}#table,#table *,#felt{touch-action:none}
-#acts{display:flex;gap:8px;height:48px;margin-bottom:9px;flex:none;justify-content:center}#acts button{flex:1;max-width:340px;padding:4px 8px}#acts .su{font-size:0}#acts svg{width:30px;height:30px;display:block;margin:auto}
-#nav{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:7px;flex:none}#nav button{padding:6px 2px;font-size:16px}
+/* Round buttons: undo, whatever the game needs, hint, and one menu for the rest. */
+#nav,#more{display:flex;justify-content:center;gap:clamp(8px,3.4vw,18px);flex:none}#acts{display:contents}
+.rb{width:clamp(62px,18vw,76px);aspect-ratio:1;min-height:0;padding:0;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:13px;line-height:1.1;flex:none}.rb svg{width:24px;height:24px;display:block}.ic{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#nav.choose>.rb{display:none}#nav .su2 svg{width:32px;height:32px}
+.su{transform:translate(22px,117px) scale(1.05);transition:transform .25s}.low .su{transform:translate(22px,58px) scale(1.05)}.tuck .su{transform:translate(82px,26px) scale(.95)}
 .c{position:absolute;left:0;top:0;width:var(--cw);height:calc(var(--cw)*1.4);transition:transform var(--sp) var(--ease) var(--dl,0s),opacity .3s;cursor:pointer;outline-offset:3px;touch-action:none}
 .in{display:block;width:100%;height:100%;transform-style:preserve-3d;transform:perspective(900px) rotateY(180deg);transition:transform var(--sp) var(--dl,0s)}.up>.in{transform:perspective(900px) rotateY(0)}
 .f{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:7%/5%;overflow:hidden;box-shadow:0 1px 4px #0009}.f svg{display:block;width:100%;height:100%}.bk{transform:rotateY(180deg);background:var(--back) center/100% 100%}
@@ -77,10 +79,9 @@ button:active:not(:disabled),button.press:not(:disabled){transform:translateY(2p
 #felt{position:fixed;inset:0;width:100%;height:100%;z-index:900}
 </style>
 <section id="table" class="scr off" aria-label="Card table">
-<header id="sign" class="sign"><i></i><i></i><h2 id="ttl"></h2><button id="rules" aria-label="Rules"><span>?</span></button><div class="meta"><span id="ml"></span><span id="mr" aria-live="polite"></span></div><div class="bar" id="hbar" hidden><i></i></div></header>
+<header id="sign" class="sign"><i></i><i></i><h2 id="ttl"></h2><div class="meta"><span id="ml"></span><span id="mr" aria-live="polite"></span></div><div class="bar" id="hbar" hidden><i></i></div></header>
 <main id="stage"><div id="toast" role="status"></div><div id="curtain" class="sign" hidden><h2 id="cw1"></h2><p id="cw2"></p><button id="cgo" class="hot"></button></div></main>
-<div id="acts"></div>
-<nav id="nav"><button id="nhome">Games</button><button id="undo">Undo</button><button id="hint">Hint</button><button id="nnew">New</button><button id="nlook">Look</button></nav>
+<nav id="nav" aria-label="Game buttons"><button id="undo" class="rb"></button><div id="acts"></div><button id="hint" class="rb"></button><button id="menu" class="rb"></button></nav>
 </section>
 
 <style>
@@ -92,10 +93,12 @@ dialog h2{font-size:27px}dialog h3{font-size:19px;margin-top:6px}dialog ul{margi
 #sback{grid-template-columns:repeat(5,1fr)}#sback button{aspect-ratio:5/7;background-size:100% 100%;min-height:0;box-shadow:0 2px 5px #0009}#sink{grid-template-columns:repeat(9,1fr);gap:7px}#sink>*{min-height:0;aspect-ratio:1;border-radius:50%;padding:0;width:100%}#sink [aria-pressed=true]{outline-offset:1px}
 input[type=color]{display:block;width:100%;height:46px;padding:0;border:0;border-radius:9px;background:none;cursor:pointer}#sink input{height:auto;overflow:hidden;background:conic-gradient(red,#ff0,#0c0,#0cc,#00f,#f0f,red);position:relative}#sink input::-webkit-color-swatch-wrapper,#sink input::-webkit-color-swatch{opacity:0}
 #prev{position:relative;height:150px;border-radius:9px;background:var(--table);background-size:640px 384px;overflow:hidden;flex:none}#prev .mini{width:84px;top:16px}
+#dmenu{width:max-content;max-width:96vw;margin-bottom:calc(96px + var(--sb))}#dmenu .pad{padding:16px}
 #dlook .top{display:grid;gap:10px;padding:14px 16px 10px;background:#1b0d06b0}#dlook .top .row{grid-template-columns:1fr minmax(110px,auto)}#dlook .in2{display:flex;flex-direction:column;flex:1;max-height:88dvh}
 select,input[type=text]{width:100%;height:46px;border-radius:9px;border:2px solid #a8702f;background:#1b0d06;color:var(--cream);font:800 16px "Alegreya Sans",sans-serif;padding:0 10px}label{display:grid;gap:4px;font-weight:800}.ck{display:flex;align-items:center;gap:10px;min-height:44px}.ck input{width:26px;height:26px;accent-color:#d3202c;margin:0}input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--gold)}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:end}#dend .pad{text-align:center}#score{font:800 72px/1 Bitter,Georgia,serif;color:var(--gold)}.quiet{background:none;box-shadow:none;color:var(--gold);text-decoration:underline;text-underline-offset:3px}dialog small{font-size:14px}
 </style>
+<dialog id="dmenu" aria-label="Menu"><div class="pad"><div id="more"><button id="nnew" class="rb"></button><button id="rules" class="rb"></button><button id="nlook" class="rb"></button><button id="nhome" class="rb"></button></div></div></dialog>
 <dialog id="dgame" aria-labelledby="gt"><div class="pad"><span class="pic" id="gp"></span><h2 id="gt"></h2><p id="gb"></p><div id="gstat"></div><button id="gres" class="hot">Continue game</button><button id="gplay" class="hot">Play</button><div id="gopt" class="row"></div><h3>How to play</h3><ul id="gr"></ul><button data-close>Close</button></div></dialog>
 <dialog id="dend" aria-labelledby="eh"><div class="pad"><h2 id="eh"></h2><div id="score"></div><p id="ew"></p><p id="eb"></p><button id="again" class="hot">Play again</button><div class="row"><button data-close>See the table</button><button id="ehome">All games</button></div></div></dialog>
 <dialog id="dlook" aria-label="Customize"><div class="in2"><div class="top"><div class="row" style="align-items:center"><h2>Customize</h2><button data-close class="hot">Done</button></div><div id="prev" aria-hidden="true"></div></div><div class="pad">

@@ -2,7 +2,7 @@
 {const fill=()=>{const r=document.documentElement,p=document.createElement('i');p.style.cssText='position:absolute;visibility:hidden;height:env(safe-area-inset-top,0px)';document.body.append(p);const top=p.offsetHeight;p.remove();
   if(navigator.standalone&&top>0&&innerHeight>innerWidth)r.style.setProperty('--H',Math.max(screen.height,innerHeight)+'px');else r.style.removeProperty('--H')};
 fill();addEventListener('resize',fill);addEventListener('pageshow',fill);
-$('ver').textContent='Version 5';
+$('ver').textContent='Version 6';
 const say=t=>$('offs').textContent=t,ready=()=>say('Saved on this device. You can play without internet.');
 if('serviceWorker'in navigator){const first=!navigator.serviceWorker.controller;say('Saving the games for offline play…');
   /* Look for an update whenever the app is opened or returned to, then load it from the start screen so a game is never interrupted. */

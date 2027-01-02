@@ -15,7 +15,7 @@ GAMES.push({id:'klondike',name:'Solitaire',solo:1,time:'5 to 10 min',blurb:'The 
     const w=S.waste,fan=w.slice(-3);w.slice(0,-3).forEach(id=>L.card(id,L.col(1),0,{zone:'waste'}));fan.forEach((id,i)=>L.card(id,L.col(1)+i*L.cw*.42,0,{zone:'waste'}));
     S.f.forEach((f,i)=>{L.slot('f'+i,L.col(3+i),0,svgS('shcd'[i]));f.forEach(id=>L.card(id,L.col(3+i),0,{zone:'f'+i,j:.35}))});
     S.t.forEach((c,i)=>{const x=L.col(i);L.slot('t'+i,x,y);const need=c.d.length*.17+Math.max(0,c.u.length-1)*.38+1,k=Math.min(1,((L.H-y)/L.ch-1)/Math.max(.01,need-1));let o=y;
-      c.d.forEach(id=>{L.card(id,x,o,{up:false,zone:'t'+i});o+=L.ch*.17*k});c.u.forEach(id=>{L.card(id,x,o,{zone:'t'+i});o+=L.ch*.38*k})})},
+      c.d.forEach(id=>{L.card(id,x,o,{up:false,zone:'t'+i});o+=L.ch*.17*k});c.u.forEach((id,q)=>{L.card(id,x,o,{zone:'t'+i,tuck:q<c.u.length-1});o+=L.ch*.38*k})})},
   grab(S,id){if(last(S.waste)===id)return[id];for(const f of S.f)if(last(f)===id)return[id];for(const c of S.t){const i=c.u.indexOf(id);if(i>=0)return c.u.slice(i)}return null},
   targets(S,ids){const a=ids[0],r=[],from=S.t.findIndex(c=>c.u.includes(a)),ff=S.f.findIndex(f=>f.includes(a));
     if(ids.length===1&&ff<0){const i='shcd'.indexOf(ST(a));if(V(a)===S.f[i].length+1)r.push('f'+i)}
@@ -39,7 +39,7 @@ GAMES.push({id:'scoundrel',name:'Scoundrel',solo:1,duo:1,time:'5 min',blurb:'Fig
   head(S){return S.duo?[S.name,`Room ${S.no}`,`${S.deck.length} cards left`]:[S.name,`Health ${S.p[0].hp} of 20`,`Room ${S.no}`,S.p[0].hp*5]},
   layout(S,L){const side=(p,y,rot)=>{const q=S.p[p],lx=rot?L.W-L.cw:0,rx=rot?0:L.W-L.cw,fl=rot?180:0,k=rot?-1:1;
       L.slot('w'+p,lx,y,rot?'':'Weapon');L.slot('d'+p,rx,y,rot?'':'Discard');q.old.forEach(id=>L.card(id,lx,y,{zone:'w'+p,j:.8,rot:fl}));
-      if(q.w){L.card(q.w,lx,y,{zone:'w'+p,j:.5,rot:fl});q.m.forEach(id=>L.card(id,lx,y+k*L.ch*.42,{zone:'w'+p,j:1,rot:fl}))}q.out.forEach(id=>L.card(id,rx,y,{zone:'d'+p,j:1.2,rot:fl}));
+      if(q.w){L.card(q.w,lx,y,{zone:'w'+p,j:.5,rot:fl,tuck:q.m.length>0});q.m.forEach(id=>L.card(id,lx,y+k*L.ch*.42,{zone:'w'+p,j:1,rot:fl}))}q.out.forEach(id=>L.card(id,rx,y,{zone:'d'+p,j:1.2,rot:fl}));
       return q};
     if(!S.duo){L.fit(5,3.9);const y=L.ch*.3,y2=Math.max(y+L.ch*1.5,L.H-L.ch*1.95);L.slot('deck',L.col(0),y);L.pile(S.deck,L.col(0),y,{zone:'deck',dim:S.ask});if(S.deck.length)L.tag('deck',L.col(0)+L.cw/2,y+L.ch,S.deck.length);
       S.room.forEach((id,i)=>{L.slot('r'+i,L.col(i+1),y);if(id)L.card(id,L.col(i+1),y,{zone:'r'+i})});side(0,y2);L.note('m',L.cw+14,y2,L.W-2*L.cw-28,L.ch,S.msg)}
@@ -63,7 +63,7 @@ GAMES.push({id:'scoundrel',name:'Scoundrel',solo:1,duo:1,time:'5 min',blurb:'Fig
   why:S=>S.done?'You already faced a card in this room':S.fled?'You can’t flee twice in a row':!S.deck.length?'This is the final room':'',
   flee(S){const w=G.why(S);if(w)return toast(w);if(!S.ask){S.ask=true;return render()}commit(()=>{S.ask=false;S.deck.push(...mix(S.room.filter(Boolean)));S.room=S.room.map(()=>null);play('door');G.fill(S);S.fled=true;S.msg='You slipped away';S.name=`The ${any(PRE)} ${any(SUF)}`})},
   tap(S,id,z){if(z==='deck'){G.flee(S);return true}if(S.ask){S.ask=false;render()}return false},
-  actions:S=>[{t:S.ask?'Confirm flee':'Flee this room',hot:S.ask,off:!!G.why(S),go:()=>G.flee(S)}]});
+  actions:S=>[{t:S.ask?'Confirm flee':'Flee this room',s:S.ask?'Sure?':'Flee',i:'flee',hot:S.ask,off:!!G.why(S),go:()=>G.flee(S)}]});
 
 /* ---------- Golf ---------- */
 const near=(a,b)=>{const d=Math.abs(V(a)-V(b));return d===1||d===12};
@@ -71,7 +71,7 @@ GAMES.push({id:'golf',name:'Golf',solo:1,time:'2 min',blurb:'Clear the columns o
   rules:['Play the front card of any column if it’s one higher or lower than the face-up card at the bottom. Suits don’t matter.','Aces connect to both 2s and kings.','Stuck? Tap the deck for a new card. You get 16.','Clear all 35 cards to win. Fewer left is better, like golf.'],
   init(d){const t=[...Array(7)].map(()=>d.splice(0,5));return{t,waste:[d.pop()],stock:d,run:0}},
   head:S=>['Golf',`${S.t.flat().length} cards left`,S.run>2?`${S.run} in a row!`:`Deck ${S.stock.length}`],
-  layout(S,L){L.fit(7,4.6);const d=Math.min(L.ch*.8,(L.H-L.ch*2.4)/4.4);S.t.forEach((c,i)=>{L.slot('t'+i,L.col(i),0);c.forEach((id,k)=>L.card(id,L.col(i),k*d,{zone:'t'+i}))});
+  layout(S,L){L.fit(7,4.6);const d=Math.min(L.ch*.8,(L.H-L.ch*2.4)/4.4);S.t.forEach((c,i)=>{L.slot('t'+i,L.col(i),0);c.forEach((id,k)=>L.card(id,L.col(i),k*d,{zone:'t'+i,tuck:k<c.length-1}))});
     const y=Math.min(L.H-L.ch-2,d*4+L.ch*2.7);L.slot('stock',L.W/2-L.cw*1.6,y);L.pile(S.stock,L.W/2-L.cw*1.6,y,{zone:'stock'});if(S.stock.length)L.tag('s',L.W/2-L.cw*1.1,y-6,S.stock.length);L.slot('w',L.W/2+L.cw*.6,y);S.waste.forEach(id=>L.card(id,L.W/2+L.cw*.6,y,{zone:'w',j:1}))},
   grab(S,id){return S.t.some(c=>last(c)===id)?[id]:null},targets:(S,[id])=>near(id,last(S.waste))?['w']:[],
   drop(S,[id]){S.t.forEach(c=>{if(last(c)===id)c.pop()});S.waste.push(id);S.run++;play('slide',0,1);G.end(S)},
@@ -85,7 +85,7 @@ GAMES.push({id:'pyramid',name:'Pyramid',solo:1,time:'3 min',blurb:'Match pairs t
   init(d){return{t:d.splice(0,28),stock:d,waste:[],gone:[],left:2}},
   head:S=>['Pyramid',`${S.t.filter(Boolean).length} cards left`,S.left?`${S.left} more time${S.left>1?'s':''} through`:'Last time through'],
   open(S,i){const r=Math.floor((Math.sqrt(8*i+1)-1)/2);return r===6||(!S.t[i+r+1]&&!S.t[i+r+2])},
-  layout(S,L){L.fit(7,5.7);const d=Math.min(L.ch*.72,(L.H-L.ch*2.5)/6);let i=0;for(let r=0;r<7;r++)for(let c=0;c<=r;c++,i++){const id=S.t[i];if(id)L.card(id,L.W/2+(c-(r+1)/2)*(L.cw+L.gap)+L.gap/2,r*d,{zone:'c:'+id,dim:!G.open(S,i)})}
+  layout(S,L){L.fit(7,5.7);const d=Math.min(L.ch*.72,(L.H-L.ch*2.5)/6);let i=0;for(let r=0;r<7;r++)for(let c=0;c<=r;c++,i++){const id=S.t[i];if(id)L.card(id,L.W/2+(c-(r+1)/2)*(L.cw+L.gap)+L.gap/2,r*d,{zone:'c:'+id,dim:!G.open(S,i),tuck:!G.open(S,i)})}
     const y=Math.min(L.H-L.ch-2,d*6+L.ch*2.3);L.slot('stock',L.col(1),y,S.left&&S.waste.length?'Again':'');L.pile(S.stock,L.col(1),y,{zone:'stock'});if(S.stock.length)L.tag('s',L.col(1)+L.cw/2,y-6,S.stock.length);L.slot('w',L.col(2)+L.cw*.4,y);S.waste.forEach(id=>L.card(id,L.col(2)+L.cw*.4,y,{zone:'c:'+id}));L.slot('gone',L.col(5),y,'Out');S.gone.forEach(id=>L.card(id,L.col(5),y,{zone:'gone',j:1.2}))},
   free:S=>[...S.t.filter((id,i)=>id&&G.open(S,i)),...S.waste.slice(-1)],
   grab:(S,id)=>G.free(S).includes(id)?[id]:null,sticky:1,
@@ -105,14 +105,14 @@ GAMES.push({id:'kings',name:'Kings in the Corner',solo:1,duo:1,time:'5 min',blur
     L.hand(S.h[o],-L.ch*.12,{up:seen(o),s:.62,one:1,tight:.45,rot:180});
     const at=[[0,-1,0],[1,0,90],[0,1,0],[-1,0,90],[-1,-1,-45],[1,-1,45],[1,1,-45],[-1,1,45]];
     at.forEach(([x,y,r],i)=>{const px=L.W/2+x*dx-L.cw/2,py=cy+y*dy-L.ch/2;L.slot('p'+i,px,py,i<4?'':'K');extras['sp'+i].style.transform=`rotate(${r}deg)`;const a=S.p[i],off=L.ch*.27,R=r*Math.PI/180;
-      a.forEach((id,k)=>{const f=k?1:0;L.card(id,px-Math.sin(R)*off*(f-.4*(a.length>1)),py+Math.cos(R)*off*(f-.4*(a.length>1)),{zone:'p'+i,rot:r,j:k?.25:0})})});
+      a.forEach((id,k)=>{const f=k?1:0;L.card(id,px-Math.sin(R)*off*(f-.4*(a.length>1)),py+Math.cos(R)*off*(f-.4*(a.length>1)),{zone:'p'+i,rot:r,j:k?.25:0,tuck:k<a.length-1})})});
     L.pile(S.stock,L.W/2-L.cw/2,cy-L.ch/2,{zone:'stock'});L.hand(byRank([...S.h[m]]),hy,{up:seen(m),zone:'hand'})},
   grab(S,id){if(S.duo?!S.shown:S.turn)return null;if(S.h[S.turn].includes(id))return[id];const p=S.p.find(p=>p.includes(id));return p?[...p]:null},
   targets(S,ids){const a=ids[0],from=S.p.findIndex(p=>p.includes(a)),r=[];S.p.forEach((p,i)=>{if(i===from)return;if(p.length?fits(a,last(p)):i>3?V(a)===13&&from<4:from<0)r.push('p'+i)});return r},
   auto(S,g,t){if(!t.length)return null;const b=t.filter(z=>S.p[z[1]].length);if(b.length===1)return b[0];if(b.length)return null;return t.find(z=>z[1]>3)||t[0]},
   drop(S,ids,z){const from=S.p.findIndex(p=>p.includes(ids[0]));if(from>=0)S.p[from]=[];else cut(S.h[S.turn],ids[0]);S.p[z[1]].push(...ids);S.played=true;play('slide');if(!S.h[S.turn].length)endAt(S,S.turn,`${S.h[other(S.turn)].length} cards left in the other hand.`)},
   pass(S){S.idle=S.played||S.stock.length?0:S.idle+1;if(S.idle>=2){const [a,b]=S.h.map(h=>h.length);return endAt(S,a===b?null:a<b?0:1,`Nobody can move. ${names(0)}: ${a} cards, ${names(1).toLowerCase()==='computer'?'computer':names(1)}: ${b}.`)}S.turn=other(S.turn);S.played=false;if(S.stock.length){S.h[S.turn].push(S.stock.pop());play('slide',.1)}},
-  actions:S=>S.duo||!S.turn?[{t:'End turn',hot:!G.hint(S),fn:G.pass}]:[],
+  actions:S=>S.duo||!S.turn?[{t:'End turn',i:'done',hot:!G.hint(S),fn:G.pass}]:[],
   best1(S){const hand=S.h[S.turn];for(const p of S.p)if(p.length){const t=G.targets(S,p)[0];if(t&&(S.p[t[1]].length||V(p[0])===13))return{ids:[...p],z:t}}for(const id of [...hand].sort((a,b)=>V(b)-V(a))){const z=G.auto(S,[id],G.targets(S,[id]))||G.targets(S,[id])[0];if(z)return{ids:[id],z}}return null},
   hint:S=>G.best1(S),
   next(S){if(S.duo||!S.turn)return null;return{ms:850,run(S){const b=G.best1(S);if(!b||(opt.skill==='0'&&S.played&&Math.random()<.4))G.pass(S);else G.drop(S,b.ids,b.z)}}}});
@@ -153,7 +153,7 @@ GAMES.push({id:'eights',name:'Crazy Eights',solo:1,duo:1,time:'4 min',blurb:'Mat
   draw(S){if(!S.stock.length){const t=S.pile.pop();S.stock=mix(S.pile);S.pile=[t]}if(S.stock.length){S.h[S.turn].push(S.stock.pop());play('slide')}S.drew++},
   pass(S){S.msg=S.turn||S.duo?`${names(S.turn)} passed.`:'';S.drew=0;S.turn=other(S.turn)},
   tap(S,id,z){if(z!=='stock'||S.pick||(S.duo?!S.shown:S.turn))return false;if(S.drew>=3||(!S.stock.length&&S.pile.length<2)){toast('Play a card or pass');return true}commit(()=>G.draw(S));return true},
-  actions(S){if(S.pick)return[...'shcd'].map(s=>({t:SNAME[s],svg:svgS(s,s==='h'||s==='d'?'#ff7a6e':'#fff0d2'),fn:G.choose(s)}));if(!S.duo&&S.turn)return[];const can=S.h[S.turn].some(id=>G.targets(S,[id]).length),dry=S.drew>=3||(!S.stock.length&&S.pile.length<2);return dry?[{t:'Pass',hot:!can,fn:G.pass}]:[{t:S.drew?`Draw again (${3-S.drew} left)`:'Draw a card',hot:!can,fn:G.draw}]},
+  actions(S){if(S.pick)return[...'shcd'].map(s=>({t:SNAME[s],svg:svgS(s,s==='h'||s==='d'?'#ff7a6e':'#fff0d2'),fn:G.choose(s)}));if(!S.duo&&S.turn)return[];const can=S.h[S.turn].some(id=>G.targets(S,[id]).length),dry=S.drew>=3||(!S.stock.length&&S.pile.length<2);return dry?[{t:'Pass',i:'pass',hot:!can,fn:G.pass}]:[{t:S.drew?`Draw again (${3-S.drew} left)`:'Draw a card',s:S.drew?`Draw (${3-S.drew})`:'Draw',i:'draw',hot:!can,fn:G.draw}]},
   hint(S){const id=S.h[0].find(x=>V(x)!==8&&G.targets(S,[x]).length)||S.h[0].find(x=>V(x)===8);return id?{ids:[id],z:'pile'}:{z:'stock'}},
   next(S){if(S.duo||!S.turn)return null;return{ms:1050,run(S){const c=S.h[1].filter(id=>G.targets(S,[id]).length),n=c.filter(x=>V(x)!==8);let id=n.length?(opt.skill==='0'?any(n):n.sort((a,b)=>S.h[1].filter(x=>ST(x)===ST(b)).length-S.h[1].filter(x=>ST(x)===ST(a)).length)[0]):c[0];if(id)G.drop(S,[id],'pile');else if(S.drew<3&&(S.stock.length||S.pile.length>1))G.draw(S);else G.pass(S)}}}});
 
@@ -197,7 +197,7 @@ GAMES.push({id:'war',name:'War',solo:1,duo:1,time:'2 min',blurb:'High card takes
       const n=S.pot[p].length;L.slot('x'+p,L.W/2-L.cw/2,py);S.pot[p].forEach((id,i)=>L.card(id,L.W/2-L.cw/2+(i-(n-1)/2)*Math.min(L.cw*.4,(L.W-L.cw)/Math.max(1,n-1)),py,{up:i%4===0||i===n-1,rot:r,j:.6,zone:'x'}))});L.note('m',L.W/2-110,mid-20,220,40,S.msg)},
   grab:()=>null,targets:()=>[],
   flip(S){for(const p of[0,1]){const c=S.d[p].pop();if(c)S.pot[p].push(c)}S.up=true;S.msg='';play('flip')},
-  tap(S,id,z){if(S.up||!z)return false;commit(()=>G.flip(S));return true},actions:S=>S.up?[]:[{t:'Flip',hot:1,fn:G.flip}],
+  tap(S,id,z){if(S.up||!z)return false;commit(()=>G.flip(S));return true},actions:S=>S.up?[]:[{t:'Flip',i:'flip',hot:1,fn:G.flip}],
   next(S){if(!S.up)return null;const a=last(S.pot[0]),b=last(S.pot[1]);return{ms:900,run(S){const d=HV(a)-HV(b);
     if(!d&&S.d[0].length){S.msg='<b>War!</b>';play('clang1');for(let k=0;k<4&&S.d[0].length;k++)for(const p of[0,1])S.pot[p].push(S.d[p].pop());return}
     if(!d){S.won[0].push(...S.pot[0]);S.won[1].push(...S.pot[1]);S.msg='Split'}else{const w=d>0?0:1;S.won[w].push(...S.pot[0],...S.pot[1]);S.msg=S.duo?`${names(w)} takes it`:w?'Computer takes it':'You take it';play('slide',0,1)}

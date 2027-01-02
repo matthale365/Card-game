@@ -10,9 +10,9 @@ const PIPS={2:[[1,0],[1,1]],3:[[1,0],[1,.5],[1,1]],4:[[0,0],[2,0],[0,1],[2,1]],5
 function ink(id){const p=PAPER[opt.paper],s=id[0];if(opt.four){const n=opt.paper==='midnight';return s==='d'?(n?'#6db4ff':'#1f62c4'):s==='c'?(n?'#6fdc93':'#15803d'):s==='h'?p[2]:p[1]}return RED(id)?p[2]:p[1]}
 /* The modern card: one flat tint, thin type, and the suit low on the left so it still shows in a fanned hand. */
 const MOD=()=>opt.look==='mod',tint=()=>{const t=TABLES[opt.table];return t[1]==='g'?[t[4],t[5]]:opt.look==='mod'?[mixc(opt.own,'#ffffff',.2),mixc(opt.own,'#0a0c20',.25)]:['#4b5f8c','#354468']};
-const sheen=(k,x='')=>{const [a,b]=tint();return`<linearGradient id="${k}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient><rect width="100" height="140" fill="url(#${k})" ${x}/>`},rim=`<rect x=".7" y=".7" width="98.600" height="138.600" rx="13.300" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="1.400"/>`;
+const sheen=(k,x='')=>{const [a,b]=tint();return`<linearGradient id="${k}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient><rect width="100" height="140" fill="url(#${k})" ${x}/>`},rim=`<rect x=".7" y=".7" width="98.600" height="138.600" rx="16.300" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="1.400"/>`;
 function glass(id){const s=id[0],c=opt.four&&s==='d'?'#9cd2ff':opt.four&&s==='c'?'#a2efbf':RED(id)?'#ffadbd':'#f6f7ff';
-  return `<svg viewBox="0 0 100 140" aria-hidden="true">${sheen('gl')}<g fill="${c}"><text x="${V(id)===10?8:12}" y="42" font-family="Figtree,system-ui,sans-serif" font-weight="500" font-size="42" letter-spacing="-2">${RK(V(id))}</text>${suit(s,79,27,1.25)}${suit(s,25,112,1.75)}</g>${rim}</svg>`}
+  return `<svg viewBox="0 0 100 140" aria-hidden="true">${sheen('gl')}<g fill="${c}"><text x="${V(id)===10?11:14}" y="38" font-family="Figtree,system-ui,sans-serif" font-weight="400" font-size="36" letter-spacing="-1.500">${RK(V(id))}</text><g class="su">${SUIT[s]}</g></g>${rim}</svg>`}
 function face(id){
   if(opt.front==='glass')return glass(id);
   const s=id[0],v=V(id),c=ink(id),p=PAPER[opt.paper],r=RK(v),court=v>10&&v<14,F='font-family="Bitter,Georgia,serif" font-weight="800"';let b='';
@@ -28,6 +28,9 @@ function face(id){
   }
   return `<svg viewBox="0 0 100 140" aria-hidden="true"><rect width="100" height="140" fill="${p[0]}"/><g fill="${c}">${b}</g><rect x=".6" y=".6" width="98.800" height="138.800" rx="6.500" fill="none" stroke="#000" stroke-opacity=".28" stroke-width="1.200"/></svg>`;
 }
+/* Button icons, drawn as lines. */
+const ICON={undo:'<path d="M8 5L4 9L8 13M4 9H14.500A5 5 0 0 1 14.500 19H10"/>',hint:'<path d="M9 17.500H15M10 20.500H14M8.800 14.500C7 13.200 6 11.500 6 9.500A6 6 0 0 1 18 9.500C18 11.500 17 13.200 15.200 14.500Z"/>',menu:'<g fill="currentColor" stroke="none"><circle cx="8" cy="8" r="2.300"/><circle cx="16" cy="8" r="2.300"/><circle cx="8" cy="16" r="2.300"/><circle cx="16" cy="16" r="2.300"/></g>',draw:'<path d="M12 5V19M5 12H19"/>',done:'<path d="M5 12.500L10 17.500L19 7.500"/>',pass:'<path d="M6 6L12 12L6 18M12.500 6L18.500 12L12.500 18"/>',flip:'<path d="M12 19V5M6 11L12 5L18 11"/>',flee:'<path d="M13 5H6V19H13M11 12H20M16.500 8L20.500 12L16.500 16"/>',fresh:'<path d="M19 12A7 7 0 1 1 16.500 6.600M17 3V7H13"/>',home:'<path d="M4 11.500L12 5L20 11.500M6.500 10V19H17.500V10"/>',rules:'<path d="M9 9.200A3 3 0 1 1 12.800 12C12.200 12.300 12 12.800 12 14M12 17.500V17.600"/>',look:'<path d="M5 8H11M17 8H19M5 16H7M13 16H19"/><circle cx="14" cy="8" r="2.500"/><circle cx="10" cy="16" r="2.500"/>'};
+const ico=n=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICON[n]}</svg>`;
 /* ---------- Backs ---------- */
 const mixc=(a,b,t)=>'#'+[1,3,5].map(i=>Math.round(parseInt(a.substr(i,2),16)*(1-t)+parseInt(b.substr(i,2),16)*t).toString(16).padStart(2,'0')).join('');
 const grid=(dx,dy,f)=>{let r='';for(let j=0;j*dy<=140;j++)for(let i=0;i*dx<=100;i++)r+=f(i*dx,j*dy,i,j);return r};
@@ -40,11 +43,11 @@ const BACKS=[
  ['Suits',(c,l)=>grid(17,17.5,(x,y,i,j)=>suit('shcd'[(i+j*2)%4],x-1,y,.52))],
  ['Old Dungeon','art/0b.webp'],['Sunken Deep','art/1b.webp'],['Haunted Harvest','art/2b.webp'],['Stripes',0]];
 const INKS=['#9c1f2e','#1f3f7a','#1c5c46','#5a2d73','#22252d','#b4531d','#0f6673','#a83a68'];
-const stripes=()=>`${sheen('gb','rx="14"')}<clipPath id="k"><rect x="13" y="15" width="74" height="110" rx="6"/></clipPath><g clip-path="url(#k)" stroke="#f4f5ff" stroke-opacity=".85" stroke-width="2.600">${[...Array(19)].map((_,i)=>`<path d="M0 ${i*12-4}L100 ${i*12-74}"/>`).join('')}</g>${rim}`;
+const stripes=()=>`${sheen('gb','rx="17"')}<clipPath id="k"><rect x="13" y="15" width="74" height="110" rx="6"/></clipPath><g clip-path="url(#k)" stroke="#f4f5ff" stroke-opacity=".85" stroke-width="2.600">${[...Array(19)].map((_,i)=>`<path d="M0 ${i*12-4}L100 ${i*12-74}"/>`).join('')}</g>${rim}`;
 const backDraw=(i,c)=>{if(!BACKS[i][1])return stripes();const l='#f8ecd2',d=BACKS[i][1];return `<rect width="100" height="140" rx="7" fill="#fbf6ea"/><svg x="5.500" y="5.500" width="89" height="129" viewBox="5.500 5.500 89 129"><rect width="100" height="140" fill="${c}"/><g fill="${l}">${d(c,l)}</g></svg><rect x="5.500" y="5.500" width="89" height="129" rx="3.500" fill="none" stroke="${c}" stroke-width="2.200"/><rect x="8.200" y="8.200" width="83.600" height="123.600" rx="2" fill="none" stroke="${l}" stroke-width="1"/>`};
 const uri=s=>`data:image/svg+xml,${encodeURIComponent(s)}`;
 const backUrl=(i,c)=>typeof BACKS[i][1]==='string'?BACKS[i][1]:uri(`<svg xmlns="http://www.w3.org/2000/svg" width="300" height="420" viewBox="0 0 100 140">${backDraw(i,c)}</svg>`);
-const CR=()=>MOD()?.14:.07,EDGE=()=>opt.front==='glass'?tint()[0]:'#fbf6ea';
+const CR=()=>MOD()?.17:.07,EDGE=()=>opt.front==='glass'?tint()[0]:'#fbf6ea';
 async function backCanvas(){const c=document.createElement('canvas');c.width=320;c.height=448;const x=c.getContext('2d'),m=new Image;m.src=backUrl(opt.back,opt.ink);try{await m.decode()}catch(e){}
   x.beginPath();x.roundRect(0,0,320,448,320*CR());x.clip();x.fillStyle=MOD()?tint()[1]:opt.ink;x.fillRect(0,0,320,448);if(m.naturalWidth)x.drawImage(m,0,0,320,448);return c}
 /* ---------- Tables ---------- */

@@ -1,8 +1,8 @@
 /* The start screen, game sheets, customizing and buttons. */
-const mini=(id,css)=>`<span class="mini${id?'':' b'}" style="${css}">${id?face(id):''}</span>`;
+const mini=(id,css,tuck)=>`<span class="mini${id?'':' b'}${tuck?' tuck':''}" style="${css}">${id?face(id):''}</span>`;
 /* Tile pictures: card (or null for a back), left %, top %, width %, turn. */
 const SCENES={klondike:[['s13',6,16,21],['h12',6,45,21],['c11',6,74,21],[0,31,16,21],['d9',31,34,21],['s8',31,63,21],['h1',58,16,21],['c1',76,16,21,5]],scoundrel:[[0,3,24,21,-5],['s13',27,20,21],['h7',50,20,21],['c12',73,20,21,4],['d8',38,88,21]],golf:[['c4',4,-30,20],['h6',4,8,20],['d9',28,-30,20],['s10',28,8,20],['h2',52,-30,20],['c13',52,8,20],['s7',76,-30,20],['d5',76,8,20],['s5',40,74,20]],pyramid:[['d5',40,-12,20],['s9',29,20,20],['h2',51,20,20],['c10',18,54,20],['h3',40,54,20],['s6',62,54,20],[0,-4,54,20,-8],['c7',85,54,20,8]],kings:[[0,39,30,20],['h13',10,-6,20,-45],['s13',70,-6,20,45],['c9',39,-34,20],['d8',39,94,20],['d13',70,68,20,-45],['c13',10,68,20,45]],speed:[[0,2,28,21,-8],['h6',27,22,22,-4],['s7',51,22,22,5],[0,77,28,21,8]],eights:[['d8',10,16,26,-14],['s8',28,8,26,-4],['h8',46,8,26,5],['c8',64,16,26,14]],fish:[['h11',6,18,25,-10],['s11',26,10,25,-3],['c11',46,10,25,3],['d11',66,18,25,10]],memory:[[0,5,6,20],['h5',29,6,20],[0,53,6,20],[0,77,6,20],[0,5,58,20],[0,29,58,20],['d5',53,58,20],[0,77,58,20]],war:[['h1',19,14,28,-7],['s13',53,14,28,7]]};
-const scene=id=>SCENES[id].map(([c,x,y,w,r])=>mini(c,`left:${x}%;top:${y}%;width:${w}%;transform:rotate(${r||0}deg)`)).join('');
+const scene=id=>SCENES[id].map(([c,x,y,w,r],i,a)=>mini(c,`left:${x}%;top:${y}%;width:${w}%;transform:rotate(${r||0}deg)`,y>52||a.some((b,k)=>k>i&&b[1]===x&&b[2]>y)||(id==='pyramid'&&y<50))).join('');
 const FELTS=['#1d6b46','#23508c','#8a2331','#5c3b78','#0f6673'],GRADS=[['#1b2f66','#3c6c93'],['#3a2a66','#8a5a9b'],['#27276b','#6c5fc4']],patch=i=>MOD()?`--patch:linear-gradient(160deg,${GRADS[i%3]})`:`--patch:radial-gradient(circle at 50% 30%,${mixc(FELTS[i%5],'#ffffff',.14)},${FELTS[i%5]} 70%)`;
 let here=0,cur=null;
 function paint(){
@@ -22,7 +22,7 @@ function sheet(g,d,inGame){cur=[g,d];$('gt').textContent=g.name;$('gb').textCont
   $('gr').replaceChildren(...g.rules.map(t=>{const l=document.createElement('li');l.textContent=t;return l}));$('dgame').showModal();$('dgame').querySelector('.pad').scrollTop=0}
 $('pager').onclick=e=>{const b=e.target.closest('.game');if(b){play('tap');sheet(game(b.dataset.g),+b.dataset.d)}};
 function open(g,d,sv){G=g;G.noUndo=GN[g.id]||(d&&g.noUndoDuo);run++;clearTimeout(timer);S=null;sel=null;Object.values(els).forEach(e=>e.remove());els={};pos={};for(const q in extras){extras[q].remove();delete extras[q]}$('curtain').hidden=true;
-  $('home').classList.add('off');$('table').classList.remove('off');$('home').inert=true;$('table').inert=false;$('acts').hidden=!g.bar;const r=run;
+  $('home').classList.add('off');$('table').classList.remove('off');$('home').inert=true;$('table').inert=false;const r=run;
   S=sv?JSON.parse(JSON.stringify(sv.S)):{duo:!!d};hist=sv?[...sv.hist]:[];
   if(sv){if(S.duo&&G.hidden){S.seat=-1;S.shown=false}lock=true;render({now:1});timer=setTimeout(()=>{if(r===run)after()},450)}else{$('ttl').textContent=g.name;$('ml').textContent=$('mr').textContent='';$('hbar').hidden=true;$('acts').replaceChildren();timer=setTimeout(()=>{if(r===run)newGame()},calm?0:380)}}
 const GN=Object.fromEntries(GAMES.map(g=>[g.id,g.noUndo]));
@@ -30,10 +30,13 @@ function home(){run++;clearTimeout(timer);save();document.getElementById('felt')
 $('gplay').onclick=()=>{$('dgame').close();play('tap');open(...cur)};$('gres').onclick=()=>{$('dgame').close();play('tap');open(...cur,saves[cur[0].id+(cur[1]?2:1)])};
 $('cont').onclick=e=>{const k=$('cont').dataset.k;play('tap');open(game(k.slice(0,-1)),k.endsWith('2')?1:0,saves[k])};
 /* ---------- Table buttons ---------- */
-$('nhome').onclick=()=>{play('tap');home()};$('undo').onclick=undo;$('rules').onclick=()=>S&&sheet(G,S.duo?1:0,true);
+const label=(id,i,t)=>$(id).innerHTML=ico(i)+`<span>${t}</span>`,shut=()=>{$('dmenu').close();play('tap')};
+label('undo','undo','Undo');label('hint','hint','Hint');label('menu','menu','Menu');label('rules','rules','Rules');label('nlook','look','Look');label('nhome','home','Games');
+$('menu').onclick=()=>{if(S){play('tap');calmNew();$('dmenu').showModal()}};
+$('nhome').onclick=()=>{shut();home()};$('undo').onclick=undo;$('rules').onclick=()=>{shut();if(S)sheet(G,S.duo?1:0,true)};
 $('hint').onclick=()=>{if(lock||!S||S.over)return;const h=G.hint(S);if(!h)return toast('No moves left');play('tap');if(h.ids)h.ids.forEach(id=>{const e=els[id];if(e){e.classList.add('sel');setTimeout(()=>{if(!sel?.includes(id))e.classList.remove('sel')},1300)}});glow(h.z,true)};
-const calmNew=()=>{clearTimeout(newArm);newArm=0;$('nnew').textContent='New';$('nnew').className=''};
-$('nnew').onclick=()=>{if(S?.over||newArm||!S?.n){calmNew();play('tap');newGame()}else{$('nnew').textContent='Sure?';$('nnew').className='hot';newArm=setTimeout(calmNew,2500)}};
+const calmNew=()=>{clearTimeout(newArm);newArm=0;label('nnew','fresh','New');$('nnew').className='rb'};
+$('nnew').onclick=()=>{if(S?.over||newArm||!S?.n){calmNew();shut();newGame()}else{label('nnew','fresh','Sure?');$('nnew').className='rb hot';newArm=setTimeout(calmNew,2500)}};
 $('again').onclick=()=>{$('dend').close();newGame()};$('ehome').onclick=()=>{$('dend').close();home()};$('dend').addEventListener('close',()=>{if(S?.over)hud()});
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());document.querySelectorAll('dialog').forEach(d=>d.addEventListener('click',e=>{if(e.target===d&&d.id!=='dend')d.close()}));
 /* ---------- Customize ---------- */
@@ -53,7 +56,7 @@ for(const k of['shuf','pace','skill','draw','n0','n1']){$(k).value=opt[k];$(k).a
 for(const k of['n0','n1'])$(k).addEventListener('input',()=>{opt[k]=opt[k].replace(/[<>&"]/g,'');store()});
 $('son').onchange=e=>{opt.sfx=e.target.checked;level();store();$('vol').disabled=!opt.sfx;play('tap')};$('vol').oninput=e=>{opt.vol=+e.target.value;level()};$('vol').onchange=()=>{play('flip');store()};
 let wa=0;$('wipe').onclick=()=>{if(wa){stats={};store();wa=0;$('wipe').textContent='Scores cleared';$('wipe').className=''}else{wa=1;$('wipe').textContent='Clear every score?';$('wipe').className='hot';setTimeout(()=>{if(wa){wa=0;$('wipe').textContent='Clear scores';$('wipe').className=''}},3000)}};
-const looks=()=>{for(const k of['shuf','pace','skill','draw','n0','n1'])$(k).value=opt[k];look();$('dlook').showModal();$('dlook').querySelector('.pad').scrollTop=0};$('look').onclick=$('nlook').onclick=()=>{play('tap');looks()};
+const looks=()=>{for(const k of['shuf','pace','skill','draw','n0','n1'])$(k).value=opt[k];look();$('dlook').showModal();$('dlook').querySelector('.pad').scrollTop=0};$('look').onclick=()=>{play('tap');looks()};$('nlook').onclick=()=>{shut();looks()};
 /* ---------- Start ---------- */
 new ResizeObserver(()=>{if(S&&S.seed&&!$('table').classList.contains('off')&&!document.getElementById('felt'))render({now:1})}).observe(stage);
 $('table').inert=true;paint();foot();tab(opt.tab,false);requestAnimationFrame(()=>$('pager').scrollLeft=opt.tab*$('pager').clientWidth);
